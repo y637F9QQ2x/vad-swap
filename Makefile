@@ -1,3 +1,5 @@
+# vad-swap BOF -- Atomic VAD placeholder injection.
+
 NAME    := vad_swap
 COMMON  := src/common
 
@@ -13,9 +15,11 @@ $(NAME).x64.o: src/entry.c
 	$(CC_X64) $(CFLAGS) $(WARN) -o $@ src/entry.c
 	$(STRIP64) $@
 
+# Standalone test exe -- links ntdll for Nt* API stubs via import lib.
 test: src/entry.c
 	$(CC_X64) -I$(COMMON) -g -O0 -DTEST -o $(NAME).exe src/entry.c $(COMMON)/beacon_stubs.c -lntdll
 
+# Verify no CRT helper relocations and no sensitive strings.
 verify: $(NAME).x64.o
 	@objdump -r $(NAME).x64.o | grep -E '__chkstk_ms|__udivdi3|__divdi3|__u?moddi3' \
 	  && echo "WARNING: CRT helper relocation present" || echo "OK: no CRT helper relocations"

@@ -138,6 +138,7 @@ typedef PVOID (WINAPI *fn_MapViewOfFile3_t)(
 
 #if defined(_WIN64) && !defined(TEST)
 
+#undef ISYSCALL11
 #define ISYSCALL11(e, a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11) \
     (sc_prepare(e), ((NTSTATUS (*)(ULONG_PTR,ULONG_PTR,ULONG_PTR,ULONG_PTR, \
         ULONG_PTR,ULONG_PTR,ULONG_PTR,ULONG_PTR,ULONG_PTR,ULONG_PTR, \
@@ -153,6 +154,7 @@ typedef NTSTATUS (NTAPI *FN_SC_11)(
     ULONG_PTR, ULONG_PTR, ULONG_PTR, ULONG_PTR, ULONG_PTR,
     ULONG_PTR);
 
+#undef ISYSCALL11
 #define ISYSCALL11(e, a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11) \
     ((FN_SC_11)((e)->fn_addr))( \
         (ULONG_PTR)(a1),(ULONG_PTR)(a2),(ULONG_PTR)(a3),(ULONG_PTR)(a4), \
@@ -225,6 +227,12 @@ void go(char *args, int len)
     SIZE_T      regionSize  = REGION_SIZE;
     LARGE_INTEGER secSize;
     NTSTATUS    st;
+
+    /* ---- Null-args guard (COFFLoader passes go(NULL, 0)) ------------ */
+    if (!args || len < 8) {
+        BeaconPrintf(CALLBACK_ERROR, "no args");
+        g_init = 0; return;
+    }
 
     /* ---- Parse operator arguments ---------------------------------- */
     BeaconDataParse(&parser, args, len);
