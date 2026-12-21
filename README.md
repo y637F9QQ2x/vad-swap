@@ -96,3 +96,12 @@ inline-execute vad_swap.x64.o <pid:int> <shellcode:binary>
 - Thread creation from mapped view in remote process (MEM_MAPPED + RX start address)
 - Pagefile-backed section with RWX MaximumProtection
 - `MapViewOfFile3` with `MEM_REPLACE_PLACEHOLDER` flag in cross-process context
+
+
+## Disclaimer
+
+This tool is provided for authorized red-team engagements and security research only. Unauthorized use against systems you do not own or have explicit written permission to test is prohibited. The author assumes no responsibility for misuse or damage caused by this software.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
