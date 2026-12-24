@@ -18,8 +18,8 @@ Chains three under-documented behaviors into a single injection primitive:
    section view via `MapViewOfFile3`.  The kernel's internal pipeline
    (`MiFindPlaceholderVadToReplace` -> `MiPreparePlaceholderVadReplacement` ->
    `MiFinishPlaceholderVadReplacement`) performs the swap with no intermediate state
-   observable to the target, eliminating the TOCTOU race present in classic
-   `VirtualFreeEx` + `VirtualAllocEx` patterns.
+   observable to the target.  The TOCTOU race in `VirtualFreeEx` + `VirtualAllocEx`
+   patterns does not arise.
 
 ## ETW-TI Event Profile
 
@@ -28,13 +28,13 @@ Chains three under-documented behaviors into a single injection primitive:
 | `ALLOCVM_REMOTE` | No | MEM_RESERVE only, no commit |
 | `WRITEVM_REMOTE` | No | Write to local RW view, not NtWriteVirtualMemory |
 | `PROTECTEXECVM` | No | View mapped directly as RX, no protection change |
-| `MapViewRemote` | Yes | Unavoidable for remote section mapping (low priority) |
+| `MapViewRemote` | Yes | Unavoidable for remote section mapping |
 | `NtCreateThreadEx` | Yes | Thread creation event |
 
 ## Kernel Callbacks / Handle Access
 
 - `ObRegisterCallbacks`: sees `PROCESS_VM_OPERATION | PROCESS_CREATE_THREAD` (0x000A)
-- No `PROCESS_VM_WRITE` requested (high signal avoided)
+- No `PROCESS_VM_WRITE` requested
 - Thread handle opened with `THREAD_QUERY_LIMITED_INFORMATION` and closed immediately
 
 ## Minifilter IRPs
@@ -73,8 +73,7 @@ inline-execute vad_swap.x64.o <pid:int> <shellcode:binary>
 
 - Section MaximumProtection is `PAGE_EXECUTE_READWRITE` (required for dual RW/RX
   views of the same section).  Observable in kernel telemetry but unavoidable.
-- `MapViewRemote` ETW-TI event fires on the section mapping.  This is the lowest
-  monitoring priority event per standard EDR correlation rules.
+- `MapViewRemote` ETW-TI event fires on the section mapping.
 - `NtCreateThreadEx` fires a thread creation event.  For maximum stealth, substitute
   TP_WORK tampering (modify target's thread pool work item callback).
 - Strict W^X maintained throughout: local view is RW, remote view is RX.

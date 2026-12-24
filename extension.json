@@ -1,34 +1,34 @@
 {
-    "name": "vad-swap",
-    "version": "1.0.0",
-    "command_name": "vad-swap",
-    "extension_author": "Kazuma Matsumoto",
-    "original_author": "Kazuma Matsumoto",
-    "repo_url": "https://github.com/y637F9QQ2x/vad-swap",
-    "help": "Atomic VAD placeholder injection for remote shellcode execution via section-backed swap.",
-    "long_help": "Chains MEM_RESERVE_PLACEHOLDER, local section write, and MEM_REPLACE_PLACEHOLDER into an atomic injection primitive.\n\nCreates a placeholder VAD in the target (MEM_RESERVE only, no ALLOCVM_REMOTE event), writes shellcode to a local RW section view (no WRITEVM_REMOTE event), then atomically replaces the placeholder with an RX section view (no PROTECTEXECVM event). Strict W^X throughout.\n\nArguments:\n  pid        - Target process PID\n  shellcode  - Raw x64 shellcode binary (max 64 KB)\n\nRequires Windows 10 1803+ or Windows 11 (VirtualAlloc2 / MapViewOfFile3). x64 only.",
-    "entrypoint": "go",
-    "depends_on": "coff-loader",
-    "init": "",
-    "files": [
-        {
-            "os": "windows",
-            "arch": "amd64",
-            "path": "vad_swap.x64.o"
-        }
-    ],
-    "arguments": [
-        {
-            "name": "pid",
-            "desc": "Target process PID",
-            "type": "int",
-            "optional": false
-        },
-        {
-            "name": "shellcode",
-            "desc": "Raw x64 shellcode (max 64 KB)",
-            "type": "file",
-            "optional": false
-        }
-    ]
+  "name": "vad-swap",
+  "version": "1.0.0",
+  "command_name": "vad-swap",
+  "extension_author": "Kazuma Matsumoto",
+  "original_author": "Kazuma Matsumoto",
+  "repo_url": "https://github.com/y637F9QQ2x/vad-swap",
+  "help": "Atomic VAD placeholder injection for remote shellcode execution via section-backed swap.",
+  "long_help": "Chains MEM_RESERVE_PLACEHOLDER, local section write, and MEM_REPLACE_PLACEHOLDER into an atomic injection primitive.\n\nCreates a placeholder VAD in the target (MEM_RESERVE only), writes shellcode to a local RW section view, then atomically replaces the placeholder with an RX section view. ALLOCVM_REMOTE, WRITEVM_REMOTE and PROTECTEXECVM do not fire. Strict W^X throughout.\n\nArguments:\n  pid        - Target process PID\n  shellcode  - Raw x64 shellcode binary (max 64 KB)\n\nRequires Windows 10 1803+ or Windows 11 (VirtualAlloc2 / MapViewOfFile3). x64 only.",
+  "entrypoint": "go",
+  "depends_on": "coff-loader",
+  "init": "",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "vad_swap.x64.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "pid",
+      "desc": "Target process PID",
+      "type": "int",
+      "optional": false
+    },
+    {
+      "name": "shellcode",
+      "desc": "Raw x64 shellcode (max 64 KB)",
+      "type": "file",
+      "optional": false
+    }
+  ]
 }
